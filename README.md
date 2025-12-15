@@ -5,6 +5,20 @@ It is assumed that:
 - The Service Mesh Operator is installed.
 - The namespaces of the 2 meshes are already created with the belows commands.
   
-  <code> oc create ns red-mesh-system </code>
+  `oc create ns red-mesh-system`
   
-  <code> oc create ns blue-mesh-system </code>
+  `oc create ns blue-mesh-system`
+<br />
+<br />
+
+### Config check of `ServiceMeshPeer`
+`oc -n red-mesh-system  get ServiceMeshPeer blue-mesh -o yaml | yq 'del(.status)'`
+
+`oc -n blue-mesh-system get ServiceMeshPeer red-mesh  -o yaml | yq 'del(.status)'`
+
+<br />
+
+### Status check of `ServiceMeshPeer`
+`oc -n red-mesh-system  get ServiceMeshPeer blue-mesh -o yaml | yq .status`
+
+`oc -n blue-mesh-system get ServiceMeshPeer red-mesh  -o yaml | yq .status`
