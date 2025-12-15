@@ -1,5 +1,5 @@
 ## Description
-This repo contains the config files and commands used to create an example of OSSMv2 Federation with 2 meshes in the same cluser.
+This repo contains the config files and commands used to create an example of OSSMv2 Federation with 2 meshes in the same cluster.
 
 It is assumed that:
 - The Service Mesh Operator is installed.
