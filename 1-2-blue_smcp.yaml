@@ -1,0 +1,83 @@
+apiVersion: maistra.io/v2
+kind: ServiceMeshControlPlane
+metadata:
+  finalizers:
+    - maistra.io/istio-operator
+  name: blue-mesh
+  namespace: blue-mesh-system
+spec:
+  addons:
+    grafana:
+      enabled: false
+    jaeger:
+      install:
+        storage:
+          type: Memory
+      name: blue-jaeger
+    kiali:
+      enabled: true
+      name: blue-kiali
+    prometheus:
+      enabled: true
+  gateways:
+    egress:
+      enabled: true
+      service: {}
+    enabled: true
+    ingress:
+      enabled: true
+      namespace: blue-mesh-system
+      routeConfig:
+        enabled: true
+      service: {}
+    openshiftRoute:
+      enabled: true
+    additionalEgress:
+      egress-red-mesh:
+        enabled: true
+        requestedNetworkView:
+        - red-mesh-network
+        service:
+          metadata:
+            labels:
+              federation.maistra.io/egress-for: egress-red-mesh
+          ports:
+          - port: 15443
+            name: tls
+          - port: 8188
+            name: http-discovery  #note HTTP here
+    additionalIngress:
+      ingress-red-mesh:
+        enabled: true
+        service:
+          type: ClusterIP
+          metadata:
+            labels:
+              federation.maistra.io/ingress-for: ingress-red-mesh
+          ports:
+          - port: 15443
+            name: tls
+          - port: 8188
+            name: https-discovery  #note HTTPS here
+  profiles:
+    - default
+  proxy:
+    accessLogging:
+      file:
+        name: /dev/stdout
+    networking:
+      trafficControl:
+        inbound: {}
+        outbound:
+          policy: REGISTRY_ONLY
+  security:
+    controlPlane:
+      mtls: false
+    dataPlane:
+      mtls: false
+    trust:
+      domain: blue-mesh.local
+  tracing:
+    sampling: 10000
+    type: Jaeger
+  version: v2.6

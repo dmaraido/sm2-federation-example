@@ -1,0 +1,8 @@
+
+oc -n red-mesh-system  get configmap istio-ca-root-cert -o jsonpath='{.data.root-cert\.pem}' > red-ca-root-cert.pem
+oc -n blue-mesh-system get configmap istio-ca-root-cert -o jsonpath='{.data.root-cert\.pem}' > blue-ca-root-cert.pem
+
+oc -n red-mesh-system  create cm blue-ca-root-cert --from-file=root-cert.pem=blue-ca-root-cert.pem
+oc -n blue-mesh-system create cm red-ca-root-cert  --from-file=root-cert.pem=red-ca-root-cert.pem
+
+rm -f red-ca-root-cert.pem blue-ca-root-cert.pem
